@@ -1,0 +1,133 @@
+local rs  = game:GetService("RunService")
+local uis = game:GetService("UserInputService")
+local g   = Instance.new("ScreenGui", game.Players.LocalPlayer.PlayerGui)
+g.ResetOnSpawn = false
+
+-- shadow
+local shadow = Instance.new("ImageLabel", g)
+shadow.Size = UDim2.new(0,370,0,250)
+shadow.Position = UDim2.new(0.5,-175,0.5,-115)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://5028857084"
+shadow.ImageColor3 = Color3.fromRGB(0,0,0)
+shadow.ImageTransparency = 0.4
+
+-- main frame
+local f = Instance.new("Frame", g)
+f.Size = UDim2.new(0,340,0,220)
+f.Position = UDim2.new(0.5,-170,0.5,-110)
+f.BackgroundColor3 = Color3.fromRGB(4,4,4)
+f.BorderSizePixel = 0
+f.Active = true
+Instance.new("UICorner", f).CornerRadius = UDim.new(0,18)
+
+local stroke = Instance.new("UIStroke", f)
+stroke.Thickness = 1.8
+stroke.Color = Color3.fromRGB(50,50,50)
+
+-- inner top glow bar
+local topglow = Instance.new("Frame", f)
+topglow.Size = UDim2.new(0.6,0,0,2)
+topglow.Position = UDim2.new(0.2,0,0,0)
+topglow.BorderSizePixel = 0
+topglow.BackgroundColor3 = Color3.fromRGB(255,255,255)
+topglow.BackgroundTransparency = 0.6
+
+-- drag bar
+local bar = Instance.new("Frame", f)
+bar.Size = UDim2.new(1,0,0,40)
+bar.BackgroundColor3 = Color3.fromRGB(7,7,7)
+bar.BorderSizePixel = 0
+Instance.new("UICorner", bar).CornerRadius = UDim.new(0,18)
+local fix = Instance.new("Frame", bar)
+fix.Size = UDim2.new(1,0,0.5,0)
+fix.Position = UDim2.new(0,0,0.5,0)
+fix.BackgroundColor3 = Color3.fromRGB(7,7,7)
+fix.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", bar)
+title.Size = UDim2.new(1,0,1,0)
+title.BackgroundTransparency = 1
+title.Text = "TRADE TOOL"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 12
+title.TextColor3 = Color3.fromRGB(55,55,55)
+
+-- drag logic
+local dragging, dragStart, startPos = false, nil, nil
+bar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging  = true
+        dragStart = i.Position
+        startPos  = f.Position
+    end
+end)
+uis.InputChanged:Connect(function(i)
+    if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+        local d = i.Position - dragStart
+        f.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+d.X, startPos.Y.Scale, startPos.Y.Offset+d.Y)
+        shadow.Position = UDim2.new(0, f.Position.X.Offset-15, 0, f.Position.Y.Offset-12)
+    end
+end)
+uis.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+-- button factory
+local function btn(txt, y, glowCol)
+    local wrap = Instance.new("Frame", f)
+    wrap.Size = UDim2.new(0.82,0,0,52)
+    wrap.Position = UDim2.new(0.09,0,0,y)
+    wrap.BackgroundColor3 = Color3.fromRGB(8,8,8)
+    wrap.BorderSizePixel = 0
+    Instance.new("UICorner", wrap).CornerRadius = UDim.new(0,13)
+    local ws = Instance.new("UIStroke", wrap)
+    ws.Thickness = 1.2
+
+    -- inner shimmer
+    local shine = Instance.new("ImageLabel", wrap)
+    shine.Size = UDim2.new(1,0,0.5,0)
+    shine.Position = UDim2.new(0,0,0,0)
+    shine.BackgroundTransparency = 1
+    shine.Image = "rbxassetid://5028857084"
+    shine.ImageColor3 = Color3.fromRGB(255,255,255)
+    shine.ImageTransparency = 0.94
+
+    local b = Instance.new("TextButton", wrap)
+    b.Size = UDim2.new(1,0,1,0)
+    b.BackgroundTransparency = 1
+    b.Text = txt
+    b.TextColor3 = Color3.fromRGB(210,210,210)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 15
+    b.BorderSizePixel = 0
+
+    -- hover effect
+    b.MouseEnter:Connect(function()
+        wrap.BackgroundColor3 = Color3.fromRGB(14,14,14)
+    end)
+    b.MouseLeave:Connect(function()
+        wrap.BackgroundColor3 = Color3.fromRGB(8,8,8)
+    end)
+
+    return b, ws, glowCol
+end
+
+local b1, s1, c1 = btn("Freeze Trade",  50, Color3.fromRGB(80,130,255))
+local b2, s2, c2 = btn("Force Accept", 114, Color3.fromRGB(30,210,110))
+
+b1.MouseButton1Click:Connect(function() print("freeze") end)
+b2.MouseButton1Click:Connect(function() print("accept") end)
+
+-- animate
+local t = 0
+rs.Heartbeat:Connect(function(dt)
+    t = t + dt
+    local s  = math.sin(t*1.6)*0.5+0.5
+    local s2v = math.sin(t*1.6+2)*0.5+0.5
+    stroke.Color    = Color3.fromRGB(math.floor(s*55),math.floor(s*55),math.floor(s*55))
+    topglow.BackgroundColor3 = Color3.fromRGB(math.floor(180+s*75),math.floor(180+s*75),255)
+    topglow.BackgroundTransparency = 0.4+s*0.4
+    s1.Color = Color3.fromRGB(math.floor(50+s*80),math.floor(100+s*80),255)
+    s2.Color = Color3.fromRGB(0,math.floor(160+s2v*60),math.floor(70+s2v*50))
+end)
